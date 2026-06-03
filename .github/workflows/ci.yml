@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  php-checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show PHP version
+        run: php -v
+
+      - name: Run PHP lint
+        run: php scripts/lint-php.php
+
+      - name: Run secret scan
+        run: php scripts/secret-scan.php
+
+      - name: Run unit tests
+        run: php tests/unit.php
+
+      - name: Run production readiness static checks
+        run: php scripts/production-check.php
+
+      - name: Run database-free smoke script syntax check
+        run: php -l scripts/smoke-test.php
+
+  integration-checks:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: clothing_ecommerce
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: local
+      SITE_URL: http://127.0.0.1:8000
+      DB_HOST: 127.0.0.1
+      DB_NAME: clothing_ecommerce
+      DB_USER: root
+      DB_PASS: root
+      APP_BASE_URL: http://127.0.0.1:8000
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show PHP version
+        run: php -v
+
+      - name: Import schema
+        run: mysql -h 127.0.0.1 -uroot -proot < database.sql
+
+      - name: Run migrations
+        run: php scripts/migrate.php
+
+      - name: Validate database
+        run: php scripts/validate-database.php
+
+      - name: Run integration tests
+        run: php scripts/test-integration.php
+
+      - name: Start PHP server
+        run: php -S 127.0.0.1:8000 -t public public/index.php > /tmp/arpan-php-server.log 2>&1 &
+
+      - name: Smoke test
+        run: php scripts/smoke-test.php
+
+      - name: E2E checkout test
+        run: php scripts/e2e-test.php

@@ -1,0 +1,49 @@
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<FilesMatch "\.(sql|log|env|bak|old)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(README|SECURITY|DEPLOYMENT_CHECKLIST)\.md$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|png|jpg|jpeg|webp|gif|svg|ico|woff2)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^(\.git|\.github)(/|$) - [F,L]
+    RewriteRule ^(scripts|tests|database|docs|release|backups)(/|$) - [F,L]
+
+    RewriteRule ^shop/?$ products.php [L,QSA]
+    RewriteRule ^shop/([A-Za-z0-9-]+)/?$ products.php?category=$1 [L,QSA]
+    RewriteRule ^product/([A-Za-z0-9-]+)/?$ product-detail.php?slug=$1 [L,QSA]
+    RewriteRule ^bag/?$ cart.php [L,QSA]
+    RewriteRule ^checkout/?$ checkout.php [L,QSA]
+    RewriteRule ^privacy/?$ privacy.php [L,QSA]
+    RewriteRule ^terms/?$ terms.php [L,QSA]
+    RewriteRule ^admin/?$ admin/index.php [L,QSA]
+</IfModule>

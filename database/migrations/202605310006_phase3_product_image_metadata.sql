@@ -1,0 +1,3 @@
+ALTER TABLE products
+    ADD COLUMN IF NOT EXISTS image_width INT UNSIGNED NULL AFTER image,
+    ADD COLUMN IF NOT EXISTS image_height INT UNSIGNED NULL AFTER image_width;

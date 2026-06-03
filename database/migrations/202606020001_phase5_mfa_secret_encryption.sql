@@ -1,0 +1,2 @@
+ALTER TABLE admins
+    MODIFY COLUMN mfa_secret TEXT NULL;
